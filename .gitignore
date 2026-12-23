@@ -1,0 +1,11 @@
+# Учебные материалы и личные файлы (не публикуются)
+materials/
+*.docx
+~$*
+docs/tools/
+docs/README.md
+docs/images/site-*.png
+
+# Служебные файлы ОС
+.DS_Store
+Thumbs.db

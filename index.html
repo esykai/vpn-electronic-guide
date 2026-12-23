@@ -1,0 +1,391 @@
+<!DOCTYPE html> <html lang="ru"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>Разработка электронного учебно-демонстрационного пособия по работе VPN</title> <meta name="description" content="Электронное учебно-демонстрационное пособие по работе VPN: принципы туннелирования, протоколы, безопасность и практические демонстрации."> <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"> <link rel="stylesheet" href="styles.css"> <script>document.documentElement.classList.add('js');</script> <script src="js/app.js" defer></script> </head> <body> <a class="skip-link" href="#readerMain">Перейти к материалу</a> <div class="toc-backdrop" id="tocBackdrop" hidden></div> <button class="toc-toggle toc-float" id="tocToggle" type="button" aria-controls="toc" aria-expanded="false"> Содержание
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> </button> <div class="reader"> <div class="reader-grid"> <main class="reader-main" id="readerMain"> <section class="topic is-active" id="vpn-intro" data-topic="vpn-intro" aria-labelledby="title-intro"> <header class="manual-title"> <p class="manual-title-kicker">Курсовая работа</p>
+<h1>Разработка электронного учебно-демонстрационного пособия по работе VPN</h1> </header> <header class="topic-head"> <p class="topic-kicker">Глава 1 · Введение</p> <h2 id="title-intro">1.1. Что такое VPN и зачем он нужен</h2> <p class="topic-lead">VPN (Virtual Private Network, виртуальная частная сеть) создаёт защищённый туннель между твоим устройством и VPN-сервером. Трафик шифруется и идёт через сервер, поэтому владелец Wi‑Fi-сети и провайдер видят только зашифрованный поток к VPN-серверу, а не адреса сайтов и содержимое запросов.</p> </header> <div class="use-card">
+<p><strong>Коротко:</strong> без VPN владелец Wi‑Fi и провайдер видят, к каким сайтам ты подключаешься, а при HTTP — и сами данные. HTTPS защищает содержимое сайта, но не скрывает твой IP и маршрут. VPN добавляет шифрованный туннель до VPN-сервера: чужая сеть видит только зашифрованный поток, а сайт — адрес VPN-сервера, а не твой.</p> </div> <h3 class="subhead">Зачем нужен VPN</h3> <div class="concept-grid"> <article class="info-card"> <span class="info-icon info-icon--blue" aria-hidden="true">Wi-Fi</span> <h3>Защита в чужой сети</h3>
+<p>В кафе, отеле или аэропорту открытый Wi-Fi могут слушать. VPN шифрует трафик, и даже если пакеты перехватят, прочитать их не получится.</p> </article> <article class="info-card"> <span class="info-icon info-icon--purple" aria-hidden="true">Офис</span> <h3>Удалённый доступ</h3> <p>Сотрудник из дома подключается к корпоративной сети через VPN и пользуется внутренними серверами так, будто он в офисе.</p> </article> <article class="info-card">
+<span class="info-icon info-icon--green" aria-hidden="true">IP</span> <h3>Скрытие IP и маршрута</h3> <p>Сайты видят IP VPN-сервера, а не твой настоящий. Провайдер видит только зашифрованный поток к VPN-серверу.</p> </article> </div> <div class="note-card note-card--compact"> <span class="note-icon note-icon--orange" aria-hidden="true">!</span>
+<p><strong>VPN не делает тебя полностью анонимным.</strong> Он не заменяет антивирус и HTTPS, не спасает от входа в личный аккаунт по логину и паролю, а VPN-провайдер сам видит твой IP, время подключения и домены, куда ты ходишь. Бесплатные VPN часто зарабатывают на данных пользователей.</p> </div> <p class="topic-hint">Какие бывают VPN и чем они отличаются, разберём в следующем разделе 1.2. Типы VPN.</p> </section> <section class="topic" id="vpn-types" data-topic="vpn-types" aria-labelledby="title-types" hidden>
+<header class="topic-head"> <p class="topic-kicker">Глава 1 · Введение</p> <h2 id="title-types">1.2. Типы VPN: удалённый доступ, офис, личный сервис</h2> <p class="topic-lead">VPN решает разные задачи: подключение сотрудника к офису из дома, постоянный туннель между офисами и личный VPN-сервис на телефоне. От задачи зависит выбор протокола.</p> </header> <div class="segmented use-tabs" role="tablist" aria-label="Типы VPN">
+  <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-usetab="remote">Удалённый доступ</button>
+  <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="site">Сеть между офисами</button>
+  <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="personal">Личный VPN</button>
+</div>
+<div class="use-stack use-panels">
+<article class="use-card use-panel" data-usepanel="remote" role="tabpanel"> <div class="use-head"><span class="use-num">01</span><h4>Remote Access VPN: удалённый доступ</h4></div>
+<p>Отдельный пользователь запускает VPN-клиент и подключается к шлюзу организации. После этого он получает доступ к внутренним ресурсам: файловому серверу, 1С, CRM, базам данных, как будто находится в офисе.</p> <p><strong>Пример:</strong> сотрудник из дома подключается к корпоративной сети и открывает рабочую базу. Снаружи виден только VPN-шлюз компании.</p> <p class="use-caveat">Что используют: IKEv2/IPsec, SSL VPN на TLS, OpenVPN, корпоративный WireGuard. Обязательны двухфакторная аутентификация и ограничение прав. PPTP и L2TP без IPsec не подходят.</p> </article>
+<article class="use-card use-panel" data-usepanel="site" role="tabpanel" hidden>
+<div class="use-head"><span class="use-num">02</span><h4>Site-to-Site VPN: сеть между офисами</h4></div> <p>Два офиса или две сети соединяются постоянным туннелем между VPN-шлюзами. Пользователи в одной сети видят ресурсы другой сети как локальные, без отдельного клиента на каждом компьютере.</p> <p><strong>Пример:</strong> офис в Москве и филиал в Казани работают с общей бухгалтерской базой и файлами через один постоянный туннель.</p>
+<p class="use-caveat">Что используют: IKEv2/IPsec между шлюзами или WireGuard/OpenVPN для соединения сетей.</p> </article>
+<article class="use-card use-panel" data-usepanel="personal" role="tabpanel" hidden> <div class="use-head"><span class="use-num">03</span><h4>Персональный VPN-сервис (Personal VPN)</h4></div> <p>Человек ставит VPN-клиент на телефон или компьютер и выбирает сервер в нужной стране. Такой VPN защищает трафик в чужом Wi-Fi и скрывает реальный IP от сайтов.</p>
+<p><strong>Пример:</strong> ты подключаешься к открытому Wi-Fi в кафе, включаешь VPN и работаешь с банком или почтой: владелец Wi-Fi не видит содержимое трафика.</p> <p class="use-caveat">Что используют: WireGuard, OpenVPN, IKEv2/IPsec. Помни: VPN-провайдер видит твой реальный IP, время подключения и домены. Бесплатные VPN часто продают данные, поэтому доверять им нельзя.</p> </article>
+</div> <div class="use-stack"> <article class="use-card"> <div class="use-head"><span class="use-num">04</span><h4>Как это устроено в крупных компаниях</h4></div> <ul class="use-list">
+<li><strong>Яндекс.</strong> Использует OpenVPN: для удалённых сотрудников развёрнут флот OpenVPN-концентраторов, офисы соединяются IPsec-туннелями с VPN-концентраторами; внутри туннелей работает BGP, а офисные роутеры собраны на FreeBSD (bird, ipfw, CARP, FreeRADIUS). Клиенты OpenVPN подключаются через DNS SRV к нескольким концентраторам. Источник: статья Yandex Infrastructure на Хабре, декабрь 2025.</li> <li><strong>Сбербанк.</strong> Публично Remote Access VPN переводится на импортозамещённый комплекс «Амиконнект» (Амикон и «ИТ-Экспертиза», САКУРА) на базе ФПСУ-IP Amigo: ГОСТ-шифрование, PKI RSA/ГОСТ, транспорт UDP. Это российская замена Cisco AnyConnect. По словам сотрудников, в Сбере также встречается OpenVPN (Хабр, февраль 2025; amiconnect.ru).</li>
+ </ul>  </article> </div>  </section>
+<section class="topic" id="vpn-risks" data-topic="vpn-risks" aria-labelledby="title-risks" hidden>
+  <header class="topic-head">
+    <p class="topic-kicker">Глава 1 · Введение</p>
+    <h2 id="title-risks">1.3. Опасности и где VPN помогает</h2>
+    <p class="topic-lead">VPN решает конкретные задачи: защищает данные в чужой сети, закрывает личный сервер от сканеров и пускает сотрудников к внутренним программам. Ниже четыре ситуации, где без VPN страдают данные или доступ.</p>
+  </header>
+  <div class="segmented use-tabs use-tabs--four" role="tablist" aria-label="Ситуации, где VPN помогает">
+  <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-usetab="dorm">Общежитие и Wi‑Fi</button>
+  <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="ssh">VDS и SSH-порт 22</button>
+  <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="corp">Корпоративные программы</button>
+  <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="hotel">Отель и кафе</button>
+</div>
+<div class="use-stack use-panels">
+<article class="use-card use-panel" data-usepanel="dorm" role="tabpanel">
+      <div class="use-head"><span class="use-num">01</span><h4>Общежитие и общий Wi‑Fi</h4></div>
+      <p><strong>Ситуация:</strong> ты живёшь в общежитии, и все устройства подключены к одной общей Wi‑Fi-сети. Владелец точки доступа или злоумышленник в той же сети может перехватывать незашифрованные данные, подменять DNS или поднять точку-двойник. Если сайт открывается по HTTP или предупреждение о сертификате игнорируют, логины и пароли могут уйти в открытом виде.</p>
+      <p><strong>Что делает VPN:</strong> трафик с твоего устройства шифруется и попадает в туннель до VPN-сервера. В локальной сети виден только зашифрованный поток к серверу, а не адреса сайтов, содержимое запросов и пароли.</p>
+      <p class="use-caveat">VPN не заменяет HTTPS и не спасает от подмены сайта, если игнорировать ошибку сертификата. Но он защищает трафик от перехвата в общей сети.</p>
+    </article>
+<article class="use-card use-panel" data-usepanel="ssh" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">02</span><h4>Личный VDS с открытым SSH-портом 22</h4></div>
+      <p><strong>Ситуация:</strong> представим, у тебя есть свой VDS (виртуальный сервер) с сайтом или ботом. SSH слушает порт 22 и доступен из интернета: сервер постоянно сканируют боты и пытаются перебрать пароли root и других пользователей. Если пароль слабый, сервер взломают и используют для рассылки спама или майнинга.</p>
+      <p><strong>Что делает VPN:</strong> ты закрываешь порт 22 от всего интернета и поднимаешь приватную сеть через WireGuard или Tailscale. Сервер доступен только твоим устройствам по внутреннему адресу вроде 10.0.0.2 или 100.x.y.z, и SSH открывается только после подключения к этой сети.</p>
+      <p class="use-caveat">Дополнительно отключи вход по паролю, оставь SSH-ключи и 2FA, обнови систему. Тогда даже если порт увидят сканеры, украсть доступ по SSH не получится.</p>
+    </article>
+<article class="use-card use-panel" data-usepanel="corp" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">03</span><h4>Корпоративные программы работают только внутри офиса</h4></div>
+      <p><strong>Ситуация:</strong> в компании есть 1С, CRM, файловый сервер, база данных и внутренние порталы. Их нельзя выставить в интернет: иначе к ним подключится кто угодно и заберёт данные.</p>
+      <p><strong>Что делает VPN:</strong> сотрудник из дома запускает корпоративный VPN-клиент, вводит пароль и второй фактор и попадает во внутреннюю сеть. Он открывает те же 1С и CRM, как будто сидит в офисе, а снаружи виден только VPN-шлюз с проверкой личности.</p>
+      <p class="use-caveat">Обычно используют IKEv2/IPsec, SSL VPN, OpenVPN или «Амиконнект». Обязательны 2FA и ограничение прав: VPN пускает в сеть, но не должен давать доступ ко всему сразу.</p>
+    </article>
+<article class="use-card use-panel" data-usepanel="hotel" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">04</span><h4>Отель, кафе, аэропорт: чужой Wi‑Fi</h4></div>
+      <p><strong>Ситуация:</strong> ты в отеле или кафе и подключаешься к чужому Wi‑Fi. Сеть принадлежит не тебе: владелец, администратор или злоумышленник в той же сети могут видеть, какие сайты ты открываешь, и перехватывать незашифрованные данные, например пароли от старых сайтов без HTTPS.</p>
+      <p><strong>Что делает VPN:</strong> трафик шифруется прямо на устройстве и идёт через VPN-сервер. Локальная сеть видит только зашифрованные пакеты и адрес VPN-сервера, а не адреса сайтов и содержимое запросов.</p>
+      <p class="use-caveat">Для личного VPN подойдут WireGuard или OpenVPN, на телефоне также IKEv2/IPsec. HTTPS всё равно нужен: VPN защищает канал до сервера, но не заменяет защиту самого сайта.</p>
+    </article>
+</div>
+  <div class="note-card note-card--compact">
+    <span class="note-icon" aria-hidden="true">i</span>
+    <p><strong>Другие ситуации, где помогает VPN:</strong> домашняя лаборатория с сервером за NAT, доступ к своему роутеру или NAS из другой сети, безопасный вход в панель администратора, защита трафика в командировке и удалённая работа с корпоративными системами.</p>
+  </div>
+</section>
+<section class="topic" id="vpn-principles" data-topic="vpn-principles" aria-labelledby="title-principles" hidden>
+  <header class="topic-head">
+    <p class="topic-kicker">Глава 1 · Введение</p>
+    <h2 id="title-principles">1.4. Туннелирование сетевого трафика: принципы построения VPN</h2>
+    <p class="topic-lead">Туннелирование упаковывает пакет одной сети в пакет другой, а VPN добавляет шифрование, аутентификацию и управление ключами. Ниже — из чего строится виртуальная частная сеть и в каком порядке она проектируется.</p>
+  </header>
+
+  <h3 class="subhead">Пакет до и после туннеля</h3>
+  <div class="vpn-stack" aria-label="Инкапсуляция пакета в VPN-туннеле">
+    <div class="vpn-layer vpn-layer--outer">Внешний IP-заголовок: IP клиента → IP VPN-сервера</div>
+    <div class="vpn-layer vpn-layer--enc">AEAD-шифрование: шифртекст исходного пакета + тег целостности</div>
+    <div class="vpn-layer vpn-layer--inner">Внутренний пакет: IP клиента → IP сайта | TCP/UDP | данные</div>
+  </div>
+  <div class="note-card note-card--compact">
+    <span class="note-icon" aria-hidden="true">i</span>
+    <p><strong>Пример:</strong> IP 198.51.100.7 → 203.0.113.5 | UDP 51820 | заголовок WireGuard | ChaCha20-Poly1305(исходный IP-пакет). Шлюз снимает внешний заголовок, проверяет тег, расшифровывает пакет и отправляет его дальше.</p>
+  </div>
+
+  <div class="scheme-block">
+    <h3 class="subhead">Наглядно: как устроен туннель</h3>
+    <div class="scheme-grid">
+      <figure class="scheme-card">
+      <button class="scheme-zoom" type="button" data-zoom-src="docs/images/fig-01-vpn-tunnel.png" data-zoom-title="Как работает VPN-туннель" aria-label="Увеличить схему: Как работает VPN-туннель">
+        <img src="docs/images/fig-01-vpn-tunnel.png" alt="Схема работы VPN-туннеля: клиент, Wi‑Fi и провайдер, VPN-сервер, сайт или офисная сеть" loading="lazy">
+        <span class="scheme-hint" aria-hidden="true">Нажми, чтобы увеличить</span>
+      </button>
+      <figcaption>Клиент, провайдер, VPN-сервер и сайт: снаружи виден только зашифрованный туннель, а исходный запрос скрыт внутри.</figcaption>
+    </figure>
+      <figure class="scheme-card">
+      <button class="scheme-zoom" type="button" data-zoom-src="docs/images/fig-02-encapsulation.png" data-zoom-title="Инкапсуляция пакета в VPN-туннеле" aria-label="Увеличить схему: Инкапсуляция пакета в VPN-туннеле">
+        <img src="docs/images/fig-02-encapsulation.png" alt="Схема инкапсуляции: новый IP-заголовок, заголовок VPN-протокола и зашифрованный исходный пакет" loading="lazy">
+        <span class="scheme-hint" aria-hidden="true">Нажми, чтобы увеличить</span>
+      </button>
+      <figcaption>Инкапсуляция: исходный IP-пакет целиком становится зашифрованной полезной нагрузкой нового пакета с адресом VPN-сервера.</figcaption>
+    </figure>
+    </div>
+  </div>
+
+  <h3 class="subhead">Два режима туннелирования</h3>
+  <div class="segmented use-tabs use-tabs--two" role="tablist" aria-label="Режимы туннелирования">
+    <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-usetab="tunnel">Tunnel mode</button>
+    <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="transport">Transport mode</button>
+  </div>
+  <div class="use-stack use-panels">
+    <article class="use-card use-panel" data-usepanel="tunnel" role="tabpanel">
+      <div class="use-head"><span class="use-num">01</span><h4>Tunnel mode: шифруется весь IP-пакет</h4></div>
+      <p>Исходный IP-пакет целиком шифруется и помещается в новый пакет с внешними адресами клиента и VPN-шлюза. Внутренние адреса и маршруты сохраняются, поэтому режим подходит для туннелей между сетями и удалённого доступа.</p>
+      <p class="use-caveat">Так работают IPsec в туннельном режиме, WireGuard, OpenVPN и большинство корпоративных VPN.</p>
+    </article>
+    <article class="use-card use-panel" data-usepanel="transport" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">02</span><h4>Transport mode: шифруется только полезная нагрузка</h4></div>
+      <p>Исходный IP-заголовок остаётся снаружи, а шифруются и защищаются только данные TCP/UDP. Адресация пакета не меняется, поэтому режим применяют для защиты соединения между двумя конкретными хостами.</p>
+      <p class="use-caveat">Чаще всего это IPsec между серверами или хостами; для соединения сетей через интернет обычно нужен tunnel mode.</p>
+    </article>
+  </div>
+
+  <h3 class="subhead">Принципы построения VPN</h3>
+  <div class="principles-grid">
+    <article class="principle-card"><span class="principle-num">01</span><h4>Оверлей и виртуальный интерфейс</h4><p>VPN строит логическую сеть поверх обычного интернета: создаёт интерфейс tun/tap, выдаёт внутренний IP и добавляет маршруты к нужным подсетям.</p></article>
+    <article class="principle-card"><span class="principle-num">02</span><h4>Инкапсуляция</h4><p>Исходный пакет становится полезной нагрузкой нового пакета. Внешний заголовок нужен маршрутизаторам интернета, внутренний — участникам защищённой сети.</p></article>
+    <article class="principle-card"><span class="principle-num">03</span><h4>Шифрование и целостность</h4><p>Данные защищает AEAD-алгоритм AES-GCM или ChaCha20-Poly1305: он одновременно скрывает содержимое и проверяет тег целостности. Устаревшие RC4/MPPE и 3DES не используются.</p></article>
+    <article class="principle-card"><span class="principle-num">04</span><h4>Ключи и forward secrecy</h4><p>На рукопожатии стороны обмениваются параметрами Диффи–Хеллмана (DH/ECDH, X25519), получают общий секрет и через HKDF выводят сеансовые ключи. Эфемерные ключи защищают старый трафик при утечке долговременного ключа.</p></article>
+    <article class="principle-card"><span class="principle-num">05</span><h4>Аутентификация и доступ</h4><p>Стороны проверяют друг друга сертификатами PKI, ключами PSK, EAP или паролем с 2FA. Шлюз применяет политики доступа и правила межсетевого экрана.</p></article>
+    <article class="principle-card"><span class="principle-num">06</span><h4>Control plane и data plane</h4><p>Управляющий канал отвечает за рукопожатие, проверку и обновление ключей, канал данных — за шифрованные пакеты. Примеры: IKE_SA и CHILD_SA/ESP, TLS control в OpenVPN, Noise в WireGuard.</p></article>
+    <article class="principle-card"><span class="principle-num">07</span><h4>Адресация и маршрутизация</h4><p>В full tunnel весь трафик идёт через VPN, в split tunnel — только к указанным сетям. Для site-to-site задают защищаемые подсети и маршруты между шлюзами.</p></article>
+    <article class="principle-card"><span class="principle-num">08</span><h4>Транспорт, NAT и MTU</h4><p>Туннель работает через UDP или TCP: IPsec — UDP 500/4500 и ESP, OpenVPN — 1194 или 443, WireGuard — 51820. Из-за NAT применяют NAT-T, а из-за дополнительных заголовков следят за MTU и MSS.</p></article>
+    <article class="principle-card"><span class="principle-num">09</span><h4>Повторы, rekey и роуминг</h4><p>Счётчики и теги не дают повторять или подменять пакеты. Сеансовые ключи периодически обновляются, keepalive проверяет связь, а клиент переживает смену сети.</p></article>
+    <article class="principle-card"><span class="principle-num">10</span><h4>Границы защиты</h4><p>VPN защищает канал до VPN-сервера, но не заменяет HTTPS и антивирус и не делает анонимным: VPN-провайдер видит IP, время и домены, а сайт — адрес сервера.</p></article>
+  </div>
+</section>
+<section class="topic" id="vpn-wire" data-topic="vpn-wire" aria-labelledby="title-wire" hidden>
+  <header class="topic-head">
+    <p class="topic-kicker">Глава 2 · Как это работает</p>
+    <h2 id="title-wire">2.1. Принцип работы протоколов: Визуализация</h2>
+    <p class="topic-lead">Ниже показана пошаговая анимация подключения: что клиент отправляет серверу, какие ключи и параметры создаются, когда туннель готов и как передаётся зашифрованный трафик. Значения в примерах условные.</p>
+  </header>
+
+  <div class="note-card note-card--compact"><span class="note-icon" aria-hidden="true">i</span><p><strong>Главное для ответа:</strong> VPN почти всегда гибридный. Асимметричная криптография (Diffie-Hellman/ECDH, сертификаты и подписи) работает на этапе установки: проверяет стороны и вырабатывает общий секрет. Трафик шифруется симметрично (AES-GCM, ChaCha20-Poly1305, в старом PPTP — RC4), потому что это быстро. MITM возможен там, где не проверяют ключи или сертификат.</p></div>
+
+  <h3 class="subhead">Анимация: как устанавливается соединение</h3>
+  <p class="topic-lead">Выбери протокол и нажми «Запустить». На каждом шаге видно, кто что отправил, что создалось у клиента и сервера и когда туннель готов к передаче трафика.</p>
+  <div class="panim" id="protoAnim">
+    <div class="segmented panim-tabs" role="tablist" aria-label="Протоколы для анимации">
+      <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-panim="pptp">PPTP</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-panim="ikev2">IKEv2/IPsec</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-panim="sslvpn">SSL VPN</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-panim="openvpn">OpenVPN</button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-panim="wireguard">WireGuard</button> <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-panim="amiconnect">Амиконнект</button>
+    </div>
+    <div class="panim-head"><h4 id="panimName"></h4><span class="panim-badge" id="panimBadge"></span></div>
+    <div class="panim-stage">
+      <div class="panim-actor panim-actor--client" id="panimClient">
+        <div class="panim-avatar">C</div>
+        <strong>Клиент</strong>
+        <span id="panimClientAddr">198.51.100.7</span>
+        <div class="panim-state" id="panimClientState">Ожидание</div>
+      </div>
+      <div class="panim-center">
+        <div class="panim-tunnel" id="panimTunnel"><span>Туннель не установлен</span></div>
+        <div class="panim-track" id="panimTrack"><div class="panim-msg" id="panimMsg"></div></div>
+        <div class="panim-dir" id="panimDir"></div>
+      </div>
+      <div class="panim-actor panim-actor--server" id="panimServer">
+        <div class="panim-avatar">S</div>
+        <strong>VPN-сервер</strong>
+        <span id="panimServerAddr">203.0.113.5</span>
+        <div class="panim-state" id="panimServerState">Ожидание</div>
+      </div>
+    </div>
+    <div class="panim-info">
+      <div class="panim-text"><span id="panimStep">Шаг 1 из 8</span><h4 id="panimTitle"></h4><p id="panimDesc"></p></div>
+      <div class="panim-cards">
+        <div class="panim-card"><span>Создано</span><p id="panimCreated"></p></div>
+        <div class="panim-card"><span>Передано</span><p id="panimSent"></p></div>
+        <div class="panim-card"><span>Получено</span><p id="panimReceived"></p></div>
+      </div>
+    </div>
+        <div class="panim-decode" id="panimDecode">
+      <div class="panim-decode-head">
+        <strong>Расшифровка шага и аутентификация</strong>
+        <span class="panim-decode-badge" id="panimDecodeBadge">PPTP · шаг 1</span>
+      </div>
+      <div class="panim-decode-grid">
+        <div class="panim-decode-card panim-decode-card--wide">
+          <span class="panim-decode-label">Что означают параметры</span>
+          <p id="panimDecodeParams"></p>
+        </div>
+        <div class="panim-decode-card">
+          <span class="panim-decode-label">Как проверяется клиент</span>
+          <p id="panimDecodeAuth"></p>
+        </div>
+        <div class="panim-decode-card">
+          <span class="panim-decode-label">2FA и конфигурация</span>
+          <p id="panimDecode2fa"></p>
+        </div>
+        <div class="panim-decode-card panim-decode-card--terms">
+          <span class="panim-decode-label">Термины простыми словами</span>
+          <p id="panimDecodeTerms"></p>
+        </div>
+      </div>
+    </div>
+    <div class="panim-controls">
+      <button type="button" class="btn btn-secondary" id="panimPrev">← Назад</button>
+      <button type="button" class="btn btn-primary" id="panimPlay">▶ Запустить</button>
+      <button type="button" class="btn btn-secondary" id="panimNext">Вперёд →</button>
+      <div class="panim-dots" id="panimDots"></div>
+      <button type="button" class="panim-replay" id="panimReplay">Сначала</button>
+    </div>
+  </div>
+
+
+
+  <div class="scheme-block" id="panimSchemeBlock">
+    <div class="scheme-head">
+      <h3 class="subhead">Схема алгоритма</h3>
+      <span class="scheme-tag" id="panimSchemeTag">PPTP</span>
+    </div>
+    <figure class="scheme-card">
+      <button class="scheme-zoom" type="button" id="panimSchemeZoom" data-zoom-src="docs/images/fig-04-pptp.png" data-zoom-title="Схема алгоритма PPTP" aria-label="Увеличить схему алгоритма PPTP">
+        <img id="panimSchemeImg" src="docs/images/fig-04-pptp.png" alt="Схема алгоритма PPTP: TCP 1723, GRE, PPP, MS-CHAPv2 и MPPE/RC4" loading="lazy">
+        <span class="scheme-hint" aria-hidden="true">Нажми, чтобы увеличить</span>
+      </button>
+      <figcaption id="panimSchemeCaption">PPTP: TCP 1723, GRE, MS-CHAPv2 и MPPE/RC4</figcaption>
+    </figure>
+  </div>
+
+  <div class="scheme-block">
+    <div class="scheme-head">
+      <h3 class="subhead">Как стороны договариваются о ключах</h3>
+      <span class="scheme-tag">Диффи–Хеллман</span>
+    </div>
+    <figure class="scheme-card">
+      <button class="scheme-zoom" type="button" data-zoom-src="docs/images/fig-03-dh.png" data-zoom-title="Обмен ключами Диффи–Хеллмана" aria-label="Увеличить схему: Обмен ключами Диффи–Хеллмана">
+        <img src="docs/images/fig-03-dh.png" alt="Учебный пример Диффи–Хеллмана: p = 23, g = 5, XA = 7, XB = 13, общий секрет Z = 10" loading="lazy">
+        <span class="scheme-hint" aria-hidden="true">Нажми, чтобы увеличить</span>
+      </button>
+      <figcaption>Учебный пример из курса: p = 23, g = 5, общий секрет Z = 10. В реальных протоколах используют Curve25519 или большие группы DH.</figcaption>
+    </figure>
+  </div>
+
+  <details class="scheme-more">
+    <summary>Ещё схема: L2TP/IPsec</summary>
+    <figure class="scheme-card">
+      <button class="scheme-zoom" type="button" data-zoom-src="docs/images/fig-05-l2tp.png" data-zoom-title="Схема алгоритма L2TP/IPsec" aria-label="Увеличить схему: Схема алгоритма L2TP/IPsec">
+        <img src="docs/images/fig-05-l2tp.png" alt="Схема алгоритма L2TP/IPsec: IKE, IPsec ESP, UDP 1701 и PPP" loading="lazy">
+        <span class="scheme-hint" aria-hidden="true">Нажми, чтобы увеличить</span>
+      </button>
+      <figcaption>L2TP/IPsec: L2TP передаёт PPP по UDP 1701, а шифрует и проверяет целостность IPsec ESP. Без IPsec L2TP не шифрует трафик.</figcaption>
+    </figure>
+  </details>
+</section> <section class="topic" id="vpn-viz" data-topic="vpn-viz" aria-labelledby="title-viz" hidden> <header class="topic-head"> <p class="topic-kicker">Глава 3 · Протоколы VPN</p>
+<h2 id="title-viz">3.1. Шифрование и слабости протоколов: визуализация</h2> <p class="topic-lead">Выбери протокол и посмотри, как он устанавливает соединение, что именно шифрует и как выглядит пакет в сети. Ниже видно, почему протокол быстрый или медленный, безопасный или устаревший и где его может подловить криптоанализ или слабая реализация.</p> </header> <div class="pviz" id="protoViz"> <div class="segmented pviz-tabs" role="tablist" aria-label="Протоколы для визуализации"> <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-proto="pptp">PPTP</button> <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-proto="ikev2">IKEv2/IPsec</button> <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-proto="sslvpn">SSL VPN</button> <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-proto="openvpn">OpenVPN</button>
+<button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-proto="wireguard">WireGuard</button> <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-proto="amiconnect">Амиконнект</button> </div> <div class="pviz-grid"> <div class="pviz-main"> <div class="pviz-head"> <h3 id="pvizName">PPTP</h3> <span class="pviz-status" id="pvizStatus">устарел</span> </div> <p class="pviz-desc" id="pvizDesc"></p> <h4 class="pviz-subtitle">Как устанавливается соединение и идут данные</h4> <div class="pviz-steps" id="pvizSteps"></div>
+<p class="pviz-verdict" id="pvizVerdict"></p> </div> <aside class="pviz-side">
+<div class="pviz-meter"><span>Скорость</span><div class="pviz-track"><div class="pviz-fill" id="pvizSpeed"></div></div><strong id="pvizSpeedVal"></strong></div> <div class="pviz-meter"><span>Безопасность</span><div class="pviz-track"><div class="pviz-fill" id="pvizSecurity"></div></div><strong id="pvizSecurityVal"></strong></div> <div class="pviz-card"><h4>Шифрование и ключи</h4><div id="pvizCrypto"></div></div>
+<div class="pviz-card pviz-card--weak"><h4>Слабости и криптоанализ</h4><ul id="pvizWeak"></ul></div> </aside> </div> </div> </section> <section class="topic" id="vpn-security" data-topic="vpn-security" aria-labelledby="title-security" hidden> <header class="topic-head"> <p class="topic-kicker">Глава 4 · Безопасность</p>
+<h2 id="title-security">4.1. Утечки и слабые места</h2> <p class="topic-lead">VPN может быть настроен, но защита всё равно утекает. Вот главные слабости, которые встречаются на практике.</p> </header> <div class="flag-grid"> <div class="flag-card"> <h5><span aria-hidden="true">!</span>DNS-утечка</h5> <ul><li>Запросы «какой IP у сайта» уходят мимо VPN, и провайдер видит список доменов, которые ты открываешь.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Утечка IPv6</h5>
+<ul><li>Если VPN-клиент не передаёт IPv6 внутрь туннеля, IPv6-трафик может пойти напрямую через провайдера.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Утечка WebRTC</h5> <ul><li>Браузер может сообщить сайту твой реальный IP через WebRTC даже при включённом VPN.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Нет Kill Switch</h5> <ul><li>VPN упал, но интернет остался. Трафик мгновенно пошёл напрямую, без шифрования.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Слабый протокол</h5>
+<ul><li>PPTP взломан. L2TP без IPsec не шифрует. Старые настройки TLS и слабые пароли тоже опасны.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Доверие VPN-провайдеру</h5> <ul><li>VPN-сервер видит твой реальный IP, время и домены. При HTTP он видит и содержимое. Бесплатные VPN могут продавать данные.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Логи и политика</h5>
+<ul><li>Слова «no-logs» надо проверять: кто владеет сервисом, в какой стране, какие законы и независимые аудиты.</li></ul> </div> <div class="flag-card"> <h5><span aria-hidden="true">!</span>Поддельный сервер</h5> <ul><li>Если не проверять сертификат или ключи, можно подключиться к мошенническому VPN-серверу и отдать ему весь трафик.</li></ul> </div> </div> </section>
+<section class="topic" id="vpn-protect" data-topic="vpn-protect" aria-labelledby="title-protect" hidden> <header class="topic-head"> <p class="topic-kicker">Глава 4 · Безопасность</p> <h2 id="title-protect">4.2. Как защититься</h2> <p class="topic-lead">Короткий чек-лист, что проверить в своём VPN-подключении.</p> </header> <div class="params-card"> <ol class="checklist"> <li><span>01</span><p>Используй современные протоколы: WireGuard, OpenVPN или IKEv2/IPsec. PPTP отключи.</p></li>
+<li><span>02</span><p>Включи Kill Switch, чтобы при обрыве VPN интернет не пошёл напрямую.</p></li> <li><span>03</span><p>Проверь DNS, IPv6 и WebRTC на утечки после подключения, например через сайт проверки утечек.</p></li> <li><span>04</span><p>Не вводи пароли и карты без HTTPS. VPN защищает канал до сервера, но не заменяет защиту самого сайта.</p></li> <li><span>05</span><p>Не доверяй бесплатным VPN и сервисам без понятной политики логов и владельца.</p></li>
+<li><span>06</span><p>Для корпоративного доступа используй VPN компании и двухфакторную аутентификацию.</p></li> <li><span>07</span><p>Помни: VPN скрывает трафик от своей сети и провайдера, но не делает тебя полностью анонимным.</p></li> </ol> </div> </section>
+<section class="topic" id="vpn-practice" data-topic="vpn-practice" aria-labelledby="title-practice" hidden>
+  <header class="topic-head">
+    <p class="topic-kicker">Глава 5 · Практика</p>
+    <h2 id="title-practice">5.1. Настройка и подключение VPN на практике</h2>
+    <p class="topic-lead">Здесь не только теория, но и действия пользователя: что получить у администратора, какие поля заполнить, как подключиться и что проверить после входа. Отмечай выполненные шаги — чек-лист покажет прогресс.</p>
+  </header>
+
+  <div class="segmented use-tabs" role="tablist" aria-label="Сценарии настройки VPN">
+    <button class="seg-btn is-active" type="button" role="tab" aria-selected="true" data-usetab="win-ikev2">Windows: офисный IKEv2</button>
+    <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="wg-phone">Телефон: личный WireGuard</button>
+    <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-usetab="ssl-portal">Браузер: SSL VPN</button>
+  </div>
+
+  <div class="use-stack use-panels">
+    <article class="use-card use-panel" data-usepanel="win-ikev2" role="tabpanel">
+      <div class="use-head"><span class="use-num">01</span><h4>Windows: подключение к офисному IKEv2/IPsec</h4></div>
+      <p><strong>Ситуация:</strong> тебе нужен доступ к корпоративным 1С, CRM и файловому серверу из дома. Администратор выдал адрес VPN-шлюза, способ входа и инструкцию.</p>
+      <div class="trainer" data-trainer="win-ikev2">
+        <div class="trainer-top"><strong>Чек-лист подключения</strong><span class="trainer-progress" role="status" aria-live="polite">Выполнено 0 из 7</span></div>
+        <div class="trainer-list">
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">01</span><span class="trainer-text"><strong>Получи параметры у администратора.</strong> Адрес VPN-сервера (например, vpn.company.ru), тип подключения IKEv2/IPsec, способ входа (сертификат или логин/пароль + 2FA) и список внутренних ресурсов.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">02</span><span class="trainer-text"><strong>Открой настройки Windows.</strong> Параметры → Сеть и Интернет → VPN → «Добавить VPN-подключение».</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">03</span><span class="trainer-text"><strong>Заполни поля.</strong> Имя подключения: «Офис VPN». Адрес сервера: vpn.company.ru. Тип VPN: IKEv2. Тип входа: «Сертификат» или EAP-MSCHAPv2 с 2FA — так, как указал администратор. Нажми «Сохранить».</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">04</span><span class="trainer-text"><strong>Подключись.</strong> Нажми «Подключить», выбери свой сертификат или введи логин и пароль, затем одноразовый код 2FA. Дождись состояния «Подключено». Если появилась ошибка сертификата — остановись и обратись к администратору, не нажимай «Продолжить».</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">05</span><span class="trainer-text"><strong>Проверь доступ.</strong> Открой внутренний портал или 1С. В «Параметрах» должно быть активно VPN-подключение. Если включён full tunnel, внешний IP тоже сменится на корпоративный.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">06</span><span class="trainer-text"><strong>Настрой безопасность.</strong> Не включай PPTP и L2TP без IPsec. Если администратор разрешил — включи автоподключение и Kill Switch. На общем компьютере не сохраняй пароль.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">07</span><span class="trainer-text"><strong>Проверь типичные сбои.</strong> При смене Wi‑Fi на мобильный интернет переподключись. Если внутренний сайт не открывается, проверь маршруты и DNS у администратора. После работы нажми «Отключить».</span></label>
+        </div>
+        <p class="trainer-note"><strong>Частые ошибки:</strong> «сертификат недействителен» — не игнорировать; неверное время на ПК; PPTP или L2TP без IPsec; сохранённый пароль на чужом компьютере. Проверь имя сервера и сертификат.</p>
+      </div>
+    </article>
+
+    <article class="use-card use-panel" data-usepanel="wg-phone" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">02</span><h4>Телефон: личный WireGuard в чужом Wi‑Fi</h4></div>
+      <p><strong>Ситуация:</strong> ты в кафе или отеле и хочешь пустить весь трафик телефона через собственный WireGuard-сервер, чтобы локальная сеть не видела твои запросы.</p>
+      <div class="trainer" data-trainer="wg-phone">
+        <div class="trainer-top"><strong>Чек-лист подключения</strong><span class="trainer-progress" role="status" aria-live="polite">Выполнено 0 из 7</span></div>
+        <div class="trainer-list">
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">01</span><span class="trainer-text"><strong>Установи официальный клиент.</strong> WireGuard из Google Play или App Store. Не ставь случайные APK и не используй чужие конфигурации из чатов.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">02</span><span class="trainer-text"><strong>Подготовь параметры сервера.</strong> Endpoint: 203.0.113.5:51820, публичный ключ сервера, DNS 10.0.0.1. Свою пару ключей телефон создаёт сам; закрытый ключ никому не отправляй.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">03</span><span class="trainer-text"><strong>Создай туннель.</strong> «Добавить туннель» → сканировать QR или импортировать конфиг. Проверь адрес 10.0.0.2/32 и Allowed IPs: 0.0.0.0/0, ::/0 для полного туннеля или 10.0.0.0/24 для split tunnel.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">04</span><span class="trainer-text"><strong>Включи VPN.</strong> Переведи переключатель в положение «Вкл» и разреши VPN-подключение в Android/iOS. В приложении должен появиться последний handshake и счётчики трафика.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">05</span><span class="trainer-text"><strong>Проверь утечки.</strong> Открой сайт проверки IP: должен быть адрес VPN-сервера. Проверь DNS, IPv6 и WebRTC. Если IPv6 идёт мимо — отключи IPv6 или передай его в туннель.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">06</span><span class="trainer-text"><strong>Защити подключение.</strong> В Android включи «Always-on VPN» и «Блокировать соединения без VPN». В iOS используй VPN on Demand, если профиль настроен. Проверь работу при переключении Wi‑Fi ↔ LTE.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">07</span><span class="trainer-text"><strong>Отключись после работы.</strong> Выключи туннель переключателем. Если сайты не открываются — проверь Endpoint, UDP 51820 на сервере, Allowed IPs и DNS; ошибка handshake чаще всего значит несовпадение ключей.</span></label>
+        </div>
+        <p class="trainer-note"><strong>Важно:</strong> WireGuard не заменяет HTTPS и не делает тебя анонимным: владелец VPN-сервера видит твой IP, время и домены. Для банка или почты нужен HTTPS, а конфиг с закрытым ключом нельзя пересылать и публиковать.</p>
+      </div>
+    </article>
+
+    <article class="use-card use-panel" data-usepanel="ssl-portal" role="tabpanel" hidden>
+      <div class="use-head"><span class="use-num">03</span><h4>Браузер: вход в корпоративный SSL VPN</h4></div>
+      <p><strong>Ситуация:</strong> компания не выдаёт VPN-клиент, а даёт доступ к внутренним системам через защищённый веб-портал по HTTPS.</p>
+      <div class="trainer" data-trainer="ssl-portal">
+        <div class="trainer-top"><strong>Чек-лист подключения</strong><span class="trainer-progress" role="status" aria-live="polite">Выполнено 0 из 6</span></div>
+        <div class="trainer-list">
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">01</span><span class="trainer-text"><strong>Открой точный адрес портала.</strong> https://vpn.company.ru — именно https и 443 порт. Проверь замок и сертификат: имя должно совпадать с адресом компании. При предупреждении о сертификате закрой страницу.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">02</span><span class="trainer-text"><strong>Войди в портал.</strong> Введи корпоративный логин и пароль, затем второй фактор: OTP из приложения, push или аппаратный ключ. При SSO тебя перенаправит на страницу компании.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">03</span><span class="trainer-text"><strong>Открой нужное приложение.</strong> На портале выбери 1С, CRM, почту или внутренний сайт. Если для приложения нужен клиентский компонент, разреши запуск только для доверенного портала.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">04</span><span class="trainer-text"><strong>Проверь подключение.</strong> Адресная строка остаётся HTTPS, портал открывает внутренние ссылки. Если появилось «Доступ запрещён» или ошибка сертификата — не подбирай обходные пути, обратись к администратору.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">05</span><span class="trainer-text"><strong>Работай безопасно.</strong> Не открывай фишинговые вкладки и HTTP-сайты в том же окне. На общем компьютере не сохраняй пароль и не разрешай запоминать сессию.</span></label>
+          <label class="trainer-item"><input type="checkbox" class="trainer-check"><span class="trainer-num">06</span><span class="trainer-text"><strong>Заверши сеанс.</strong> Нажми «Выйти» в портале и закрой вкладку. Если рядом запущен VPN-клиент, отключи и его. Проверь, что после выхода корпоративные страницы больше не открываются без входа.</span></label>
+        </div>
+        <p class="trainer-note"><strong>Помни:</strong> SSL VPN защищает только трафик до портала и только те приложения, которые открыты через него. Для остального браузера действуют обычные правила: HTTPS, осторожность с паролями и проверка адреса сайта.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="note-card note-card--compact">
+    <span class="note-icon" aria-hidden="true">i</span>
+    <p><strong>Общее правило:</strong> сначала проверь сертификат и адрес сервера, затем подключайся, после подключения проверь IP, DNS, IPv6 и доступ к ресурсам. Пароль и приватные ключи никому не передавай, а PPTP и L2TP без IPsec не используй.</p>
+  </div>
+</section>
+
+<section class="topic" id="vpn-quiz" data-topic="vpn-quiz" aria-labelledby="title-quiz" hidden>
+  <header class="topic-head">
+    <p class="topic-kicker">Глава 5 · Практика</p>
+    <h2 id="title-quiz">5.2. Самопроверка: тест по VPN</h2>
+    <p class="topic-lead">10 вопросов о туннелировании, криптографии, протоколах и безопасном подключении. Выбери один ответ — сразу увидишь пояснение и общий счёт.</p>
+  </header>
+  <div class="exam" id="vpnExam">
+    <div class="exam-head"><strong>Проверка знаний</strong><span class="exam-score" id="examScore" role="status" aria-live="polite">0 / 10</span></div>
+    <div class="exam-list" id="examList"></div>
+    <div class="exam-footer">
+      <p class="exam-result" id="examResult" role="status" aria-live="polite"></p>
+      <button class="btn btn-secondary btn-sm" type="button" id="examReset">Пройти заново</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="topic" id="sources" data-topic="sources" aria-labelledby="title-sources" hidden> <header class="topic-head"> <p class="topic-kicker">Глава 6 · Источники</p> <h2 id="title-sources">6. Источники</h2> <p class="topic-lead">Стандарты, документация и материалы, по которым проверялись принципы работы VPN.</p> </header> <ol class="source-list">
+<li><span class="source-num">01</span><div><p class="source-title">NIST SP 800-77 Rev. 1. Guide to IPsec VPNs</p><p class="source-meta">NIST, 2020. Построение и настройка IPsec VPN.</p><a class="source-link" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-77r1.pdf" target="_blank" rel="noopener noreferrer">nvlpubs.nist.gov</a></div></li>
+<li><span class="source-num">02</span><div><p class="source-title">RFC 7296. Internet Key Exchange Protocol Version 2 (IKEv2)</p><p class="source-meta">C. Kaufman et al., IETF, 2014.</p><a class="source-link" href="https://www.rfc-editor.org/rfc/rfc7296" target="_blank" rel="noopener noreferrer">rfc-editor.org</a></div></li>
+<li><span class="source-num">03</span><div><p class="source-title">RFC 8446. The Transport Layer Security (TLS) Protocol Version 1.3</p><p class="source-meta">E. Rescorla, IETF, 2018. Стандарт TLS 1.3; используется в SSL VPN и control channel OpenVPN.</p><a class="source-link" href="https://www.rfc-editor.org/rfc/rfc8446" target="_blank" rel="noopener noreferrer">rfc-editor.org</a></div></li>
+<li><span class="source-num">04</span><div><p class="source-title">WireGuard: Next Generation Kernel Network Tunnel</p><p class="source-meta">J. A. Donenfeld, 2017. Описание протокола WireGuard.</p><a class="source-link" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener noreferrer">wireguard.com</a></div></li>
+<li><span class="source-num">05</span><div><p class="source-title">OpenVPN Community Documentation</p><p class="source-meta">OpenVPN. Настройка и описание работы OpenVPN.</p><a class="source-link" href="https://openvpn.net/community-resources/" target="_blank" rel="noopener noreferrer">openvpn.net</a></div></li>
+<li><span class="source-num">06</span><div><p class="source-title">RFC 2764. A Framework for IP Based Virtual Private Networks</p><p class="source-meta">B. Gleeson et al., IETF, 2000. Общая архитектура IP VPN.</p><a class="source-link" href="https://www.rfc-editor.org/rfc/rfc2764" target="_blank" rel="noopener noreferrer">rfc-editor.org</a></div></li>
+<li><span class="source-num">07</span><div><p class="source-title">NIST SP 800-46 Rev. 2. Guide to Enterprise Telework, Remote Access, and BYOD Security</p><p class="source-meta">NIST, 2016. Удалённый доступ и безопасность мобильных устройств.</p><a class="source-link" href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-46r2.pdf" target="_blank" rel="noopener noreferrer">nvlpubs.nist.gov</a></div></li>
+<li><span class="source-num">08</span><div><p class="source-title">RFC 2637. Point-to-Point Tunneling Protocol (PPTP)</p><p class="source-meta">K. Hamzeh et al., IETF, 1999. Описание PPTP и его ограничений.</p><a class="source-link" href="https://www.rfc-editor.org/rfc/rfc2637" target="_blank" rel="noopener noreferrer">rfc-editor.org</a></div></li>
+<li><span class="source-num">09</span><div><p class="source-title">Как мы в Yandex Infrastructure разделили инфраструктурную сеть, сохранив связность</p><p class="source-meta">Хабр, декабрь 2025. OpenVPN для удалённых сотрудников и IPsec-туннели офисов.</p><a class="source-link" href="https://habr.com/ru/companies/yandex_cloud_and_infra/articles/975996/" target="_blank" rel="noopener noreferrer">habr.com</a></div></li>
+<li><span class="source-num">10</span><div><p class="source-title">«Сбер» переходит на «Амиконнект» для безопасного подключения к сети</p><p class="source-meta">Хабр, февраль 2025. Remote Access VPN на базе «Амиконнект».</p><a class="source-link" href="https://habr.com/ru/news/886138/" target="_blank" rel="noopener noreferrer">habr.com</a></div></li>
+<li><span class="source-num">11</span><div><p class="source-title">Амиконнект: документация и описание ФПСУ-IP</p><p class="source-meta">Амикон. ГОСТ-шифрование, PKI RSA/ГОСТ, VPN-протокол ФПСУ-IP Amigo.</p><a class="source-link" href="https://amiconnect.ru/" target="_blank" rel="noopener noreferrer">amiconnect.ru</a></div></li> </ol> <p class="sources-note">Ссылки ведут на внешние сайты и открываются в новой вкладке.</p> </section> <nav class="pager" id="pager" aria-label="Переход между темами"> <button class="pager-btn pager-prev" id="pagerPrev" type="button">
+<span class="pager-dir">← Предыдущая тема</span> <strong id="pagerPrevTitle"></strong> </button> <button class="pager-btn pager-next" id="pagerNext" type="button"> <span class="pager-dir">Следующая тема →</span> <strong id="pagerNextTitle"></strong> </button> </nav> </main> <aside class="toc" id="toc" aria-label="Содержание пособия"> <div class="toc-head"> <span class="toc-title">Содержание</span> <button class="toc-close" id="tocClose" type="button" aria-label="Закрыть содержание">×</button> </div>
+<nav class="toc-nav" aria-label="Главы и подглавы"> <div class="toc-chapter" data-chapter="1"> <button class="toc-chapter-btn" type="button" data-chapter-jump="vpn-intro">1. Введение</button> <div class="toc-sub"> <button class="toc-item" type="button" data-topic="vpn-intro">1.1. Что такое VPN и зачем он нужен</button> <button class="toc-item" type="button" data-topic="vpn-types">1.2. Типы VPN: удалённый доступ, офис, личный сервис</button>
+<button class="toc-item" type="button" data-topic="vpn-risks">1.3. Опасности и где VPN помогает</button> <button class="toc-item" type="button" data-topic="vpn-principles">1.4. Туннелирование сетевого трафика: принципы построения VPN</button> </div> </div> <div class="toc-chapter" data-chapter="2"> <button class="toc-chapter-btn" type="button" data-chapter-jump="vpn-wire">2. Как это работает</button> <div class="toc-sub"> <button class="toc-item" type="button" data-topic="vpn-wire">2.1. Принцип работы протоколов: Визуализация</button> </div> </div> <div class="toc-chapter" data-chapter="3">
+<button class="toc-chapter-btn" type="button" data-chapter-jump="vpn-viz">3. Протоколы VPN</button> <div class="toc-sub"> <button class="toc-item" type="button" data-topic="vpn-viz">3.1. Шифрование и слабости протоколов: визуализация</button> </div> </div>
+<div class="toc-chapter" data-chapter="4"> <button class="toc-chapter-btn" type="button" data-chapter-jump="vpn-security">4. Безопасность</button> <div class="toc-sub"> <button class="toc-item" type="button" data-topic="vpn-security">4.1. Утечки и слабые места</button> <button class="toc-item" type="button" data-topic="vpn-protect">4.2. Как защититься</button> </div> </div> <div class="toc-chapter" data-chapter="5"> <button class="toc-chapter-btn" type="button" data-chapter-jump="vpn-practice">5. Практика</button> <div class="toc-sub"> <button class="toc-item" type="button" data-topic="vpn-practice">5.1. Настройка и подключение VPN на практике</button> <button class="toc-item" type="button" data-topic="vpn-quiz">5.2. Самопроверка: тест по VPN</button> </div> </div> <div class="toc-chapter" data-chapter="6"> <button class="toc-chapter-btn" type="button" data-chapter-jump="sources">6. Источники</button> </div> </nav> </aside> </div> </div> 
+<div class="scheme-modal" id="schemeLightbox" hidden role="dialog" aria-modal="true" aria-labelledby="schemeModalTitle">
+  <div class="scheme-modal-backdrop" data-scheme-close></div>
+  <div class="scheme-modal-panel">
+    <div class="scheme-modal-bar">
+      <strong id="schemeModalTitle">Схема алгоритма</strong>
+      <button type="button" class="scheme-modal-close" id="schemeModalClose" aria-label="Закрыть схему">×</button>
+    </div>
+    <div class="scheme-modal-body">
+      <img id="schemeModalImg" src="" alt="">
+    </div>
+  </div>
+</div>
+</body> </html>
